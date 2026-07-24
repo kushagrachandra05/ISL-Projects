@@ -6,7 +6,7 @@ Program Duration: 17 June – 31 July 2026
 
 [![Institute](https://img.shields.io/badge/IIT-Kanpur-b30000)](https://www.iitk.ac.in/) [![Program](https://img.shields.io/badge/India%20Space%20Lab-Training%20Program-0b5394)]() [![Domains](https://img.shields.io/badge/Domains-CFD%20%7C%20Controls%20%7C%20GCS%20Software-2e7d32)]()
 
-This repository consolidates three independent engineering projects completed as part of the India Space Lab training program: a **CFD study of a rocket fin**, a set of **guidance-and-control simulations** for autonomous vehicles, and a **web-based CanSat Ground Control Station**. Each project spans a different discipline — aerodynamics, control theory, and software/systems engineering — reflecting the interdisciplinary scope of the program.
+This repository consolidates three independent engineering projects completed as part of the India Space Lab training program: a **CFD study of a rocket fin**, a set of **guidance-and-control simulations** for autonomous vehicles, and a **web-based CanSat Ground Control Station**. Each project spans a different discipline, from aerodynamics, control theory, and software/systems engineering, thus reflecting the interdisciplinary scope of the program.
 
 Every project folder contains its full report (PDF), source files (notebooks / codebase / CAD), and generated results (plots, screenshots, simulation data).
 
@@ -180,6 +180,7 @@ Cross-checking the channels against each other (altitude ↓ ⇒ pressure ↑, t
 ## Author
 
 **Kushagra Chandra**
-Mechanical Engineering, Indian Institute of Technology, Kanpur
+Bachelor of Technology, Mechanical and Electrical Engineering, 
+Indian Institute of Technology, Kanpur
 
 *Completed as part of the India Space Lab training program, June–July 2026. Full write-ups, methodology, and discussion for each project are available in the linked PDF reports.*
