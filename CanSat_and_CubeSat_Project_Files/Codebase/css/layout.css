@@ -1,0 +1,125 @@
+/* layout.css
+   Structural layout only: header, control bar, main grid placement.
+   Visual styling of individual components lives in components.css.
+*/
+
+.mission-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  background: linear-gradient(180deg, var(--bg-panel-raised), var(--bg-panel));
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 180px;
+}
+
+.phase-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: 1 1 420px;
+  justify-content: center;
+}
+
+.header-stats {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  min-width: 90px;
+}
+
+.control-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.control-group-right {
+  margin-left: auto;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-5);
+  max-width: 1920px;
+  margin: 0 auto;
+}
+
+#panel-container-telemetry { grid-column: span 4; }
+#panel-payload-telemetry   { grid-column: span 4; }
+#panel-mission-control     { grid-column: span 4; }
+
+#panel-charts { grid-column: span 12; }
+
+#panel-map         { grid-column: span 6; }
+#panel-orientation { grid-column: span 3; }
+#panel-video       { grid-column: span 3; }
+
+#panel-event-log { grid-column: span 12; }
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+.chart-box {
+  position: relative;
+  height: 220px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-2);
+}
+.chart-box:nth-child(4),
+.chart-box:nth-child(5) {
+  grid-column: span 1;
+}
+
+@media (max-width: 1400px) {
+  #panel-container-telemetry, #panel-payload-telemetry, #panel-mission-control {
+    grid-column: span 6;
+  }
+  #panel-map, #panel-orientation, #panel-video {
+    grid-column: span 12;
+  }
+  .chart-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  #panel-container-telemetry, #panel-payload-telemetry, #panel-mission-control {
+    grid-column: span 12;
+  }
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+  .header-stats { gap: var(--space-3); }
+  .phase-strip { display: none; }
+}

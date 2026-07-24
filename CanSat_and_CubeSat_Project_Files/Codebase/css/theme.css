@@ -1,0 +1,95 @@
+/* theme.css
+   Design tokens for the CANSAT-01 Ground Control Software.
+
+   Palette rationale: real mission-control consoles (JPL, ISRO, ESOC) run
+   near-black backgrounds so that colored status lights and plots stay the
+   thing your eye is drawn to, not the chrome around them. We use a cold
+   blue-black rather than pure black/grey, a technical monospace face for
+   every number an operator has to read at a glance, and a restrained
+   three-color status language (green/amber/red) reserved ONLY for
+   status - never used decoratively elsewhere, so it stays meaningful.
+*/
+
+:root {
+  /* Surfaces */
+  --bg-void: #070a10;
+  --bg-panel: #0d131c;
+  --bg-panel-raised: #121a26;
+  --bg-inset: #0a0f17;
+  --border-subtle: #1c2733;
+  --border-strong: #2a3a4c;
+
+  /* Text */
+  --text-primary: #e7edf5;
+  --text-secondary: #8291a6;
+  --text-dim: #4c586b;
+
+  /* Accent: signal blue is the "always on" brand accent */
+  --accent-signal: #3fb6e0;
+  --accent-signal-dim: #235772;
+
+  /* Status language - used ONLY for status, never decoration */
+  --status-nominal: #34d3a0;
+  --status-nominal-dim: #103f31;
+  --status-warning: #f2a63d;
+  --status-warning-dim: #4a3211;
+  --status-fault: #ff5468;
+  --status-fault-dim: #4a1420;
+  --status-idle: #55647a;
+  --status-idle-dim: #1a222d;
+
+  /* Typography */
+  --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-sm: 3px;
+  --radius-md: 6px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  /* Subtle vertical scanline / vignette texture rather than a flat fill -
+     reads as an instrument panel rather than a web app. */
+  background-image:
+    radial-gradient(ellipse at top, rgba(63, 182, 224, 0.06), transparent 60%),
+    repeating-linear-gradient(180deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+}
+
+.mono-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+::selection {
+  background: var(--accent-signal-dim);
+  color: var(--text-primary);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-inset);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-sm);
+}

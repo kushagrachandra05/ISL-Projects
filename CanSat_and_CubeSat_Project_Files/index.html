@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CANSAT-01 // Ground Control Software</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<link rel="stylesheet" href="css/theme.css" />
+<link rel="stylesheet" href="css/layout.css" />
+<link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- MISSION HEADER -->
+<!-- ============================================================ -->
+<header class="mission-header">
+  <div class="brand">
+    <span class="brand-mark">CANSAT&#8209;01</span>
+    <span class="brand-sub">GROUND CONTROL SOFTWARE</span>
+  </div>
+
+  <div class="phase-strip" id="phaseStrip" aria-label="Mission phase progress">
+    <div class="phase-node" data-phase="PRELAUNCH"><span class="dot"></span><label>PRELAUNCH</label></div>
+    <div class="phase-node" data-phase="ASCENT"><span class="dot"></span><label>ASCENT</label></div>
+    <div class="phase-node" data-phase="APOGEE"><span class="dot"></span><label>APOGEE</label></div>
+    <div class="phase-node" data-phase="DESCENT"><span class="dot"></span><label>DESCENT</label></div>
+    <div class="phase-node" data-phase="PARACHUTE"><span class="dot"></span><label>PARACHUTE</label></div>
+    <div class="phase-node" data-phase="LANDED"><span class="dot"></span><label>LANDED</label></div>
+  </div>
+
+  <div class="header-stats">
+    <div class="stat">
+      <label>CONNECTION</label>
+      <span id="connStatus" class="status-pill status-idle">IDLE</span>
+    </div>
+    <div class="stat">
+      <label>MISSION STATE</label>
+      <span id="missionStateBadge" class="status-pill status-idle">STANDBY</span>
+    </div>
+    <div class="stat">
+      <label>PACKETS</label>
+      <span id="packetCount" class="mono-value">0</span>
+    </div>
+    <div class="stat">
+      <label>MISSION TIME</label>
+      <span id="elapsedTime" class="mono-value">T+00:00.0</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<!-- TOP CONTROL BAR -->
+<!-- ============================================================ -->
+<nav class="control-bar">
+  <div class="control-group">
+    <label class="control-group-label">Telemetry Source</label>
+    <div class="source-toggle">
+      <label><input type="radio" name="source" id="sourceSim" value="sim" checked /> Simulation</label>
+      <label><input type="radio" name="source" id="sourceSerial" value="serial" /> Serial (hardware)</label>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <button id="btnStart" class="btn btn-primary">&#9654; Start Telemetry</button>
+    <button id="btnStop" class="btn btn-danger" disabled>&#9632; Stop Telemetry</button>
+  </div>
+
+  <div class="control-group">
+    <button id="btnExportCsv" class="btn">Export CSV</button>
+    <button id="btnExportGraph" class="btn">Export Graphs</button>
+  </div>
+
+  <div class="control-group">
+    <button id="btnSyncTime" class="btn">Sync PC Time</button>
+    <button id="btnResetPacket" class="btn btn-outline-danger">Reset Packet</button>
+  </div>
+
+  <div class="control-group control-group-right">
+    <span id="syncTimeLabel" class="hint-text">PC time not yet synced</span>
+  </div>
+</nav>
+
+<!-- ============================================================ -->
+<!-- MAIN GRID -->
+<!-- ============================================================ -->
+<main class="dashboard-grid">
+
+  <!-- Container Telemetry -->
+  <section class="panel" id="panel-container-telemetry">
+    <h2 class="panel-title">Container Telemetry</h2>
+    <div class="telemetry-grid" id="containerTelemetry">
+      <!-- populated by telemetryPanels.js -->
+    </div>
+  </section>
+
+  <!-- Payload Telemetry + Fault code -->
+  <section class="panel" id="panel-payload-telemetry">
+    <h2 class="panel-title">Payload Telemetry</h2>
+    <div class="telemetry-grid" id="payloadTelemetry">
+      <!-- populated by telemetryPanels.js -->
+    </div>
+
+    <h2 class="panel-title panel-title-spaced">Fault Annunciator</h2>
+    <div class="fault-annunciator" id="faultAnnunciator">
+      <div class="fault-digit" data-digit="0"><span class="fault-digit-value">0</span><label>DESCENT<br/>RATE</label></div>
+      <div class="fault-digit" data-digit="1"><span class="fault-digit-value">0</span><label>GPS</label></div>
+      <div class="fault-digit" data-digit="2"><span class="fault-digit-value">0</span><label>SEPARATION</label></div>
+      <div class="fault-digit" data-digit="3"><span class="fault-digit-value">0</span><label>PARACHUTE</label></div>
+    </div>
+    <div class="fault-code-readout">CODE: <span id="faultCode" class="mono-value">0000</span></div>
+    <ul id="faultDescriptions" class="fault-description-list">
+      <li>ALL SYSTEMS NOMINAL</li>
+    </ul>
+  </section>
+
+  <!-- Mission Control -->
+  <section class="panel" id="panel-mission-control">
+    <h2 class="panel-title">Mission Control</h2>
+    <div class="mission-controls">
+      <button id="btnManualSep" class="btn btn-command">Manual Payload Separation</button>
+      <button id="btnEmergencyChute" class="btn btn-command btn-command-critical">Emergency Parachute Deployment</button>
+      <button id="btnRedundant" class="btn btn-command">Redundant Activation</button>
+    </div>
+
+    <h3 class="panel-subtitle">Fault Injection (Demo / Testing)</h3>
+    <div class="debug-toggles">
+      <label><input type="checkbox" id="dbgGpsDown" /> Force GPS unavailable</label>
+      <label><input type="checkbox" id="dbgDescentFault" /> Force descent-rate fault</label>
+      <label><input type="checkbox" id="dbgSepFail" /> Force separation failure</label>
+    </div>
+    <p class="hint-text">These toggles simulate fault conditions on demand so the error-code system can be demonstrated without waiting for a real failure.</p>
+  </section>
+
+  <!-- Charts -->
+  <section class="panel panel-wide" id="panel-charts">
+    <h2 class="panel-title">Real-Time Graphs</h2>
+    <div class="chart-grid">
+      <div class="chart-box"><canvas id="chartAltitude"></canvas></div>
+      <div class="chart-box"><canvas id="chartPressure"></canvas></div>
+      <div class="chart-box"><canvas id="chartTemperature"></canvas></div>
+      <div class="chart-box"><canvas id="chartDescent"></canvas></div>
+      <div class="chart-box"><canvas id="chartBattery"></canvas></div>
+    </div>
+  </section>
+
+  <!-- GPS Map -->
+  <section class="panel" id="panel-map">
+    <h2 class="panel-title">GPS Tracking</h2>
+    <div id="map" class="map-container"></div>
+    <div class="gps-readout">
+      <span>LAT: <b id="gpsLatReadout" class="mono-value">--</b></span>
+      <span>LON: <b id="gpsLonReadout" class="mono-value">--</b></span>
+      <span>SATS: <b id="gpsSatsReadout" class="mono-value">--</b></span>
+    </div>
+  </section>
+
+  <!-- Orientation -->
+  <section class="panel" id="panel-orientation">
+    <h2 class="panel-title">Orientation</h2>
+    <div id="orientation3d" class="orientation-container"></div>
+    <div class="orientation-readout">
+      <span>ROLL: <b id="rollReadout" class="mono-value">0.0&deg;</b></span>
+      <span>PITCH: <b id="pitchReadout" class="mono-value">0.0&deg;</b></span>
+      <span>YAW: <b id="yawReadout" class="mono-value">0.0&deg;</b></span>
+    </div>
+  </section>
+
+  <!-- Video -->
+  <section class="panel" id="panel-video">
+    <h2 class="panel-title">Onboard Camera Feed</h2>
+    <video id="videoPreview" autoplay playsinline muted></video>
+    <div class="video-controls">
+      <select id="cameraSelect"><option value="">No cameras detected</option></select>
+      <button id="btnVideoStart" class="btn">Start Video</button>
+      <button id="btnVideoStop" class="btn btn-outline-danger" disabled>Stop Video</button>
+    </div>
+    <span id="videoStatus" class="status-pill status-idle">CAMERA OFF</span>
+  </section>
+
+  <!-- Event Log -->
+  <section class="panel" id="panel-event-log">
+    <h2 class="panel-title">Mission Event Log</h2>
+    <ul id="eventLogList" class="event-log"></ul>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
