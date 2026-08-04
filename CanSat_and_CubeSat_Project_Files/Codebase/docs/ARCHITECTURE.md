@@ -1,9 +1,5 @@
 # Architecture Notes
 
-This document explains the *why* behind the structure of the codebase, at
-the level of "you haven't built a web app like this before but you're a
-competent engineering student." Read `README.md` first for the *what*.
-
 ## Why vanilla HTML/CSS/JS instead of React/Vue/etc.
 
 Three reasons, in order of importance for a training project like this:
